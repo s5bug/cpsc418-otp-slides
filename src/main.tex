@@ -1,0 +1,285 @@
+\documentclass{beamer}
+
+% \usetheme{Berlin}
+\useinnertheme{default}
+\useoutertheme[footline=empty,subsection=false]{miniframes}
+\usecolortheme{seahorse}
+\usecolortheme{rose}
+
+\title{Perfect Secrecy of the OTP}
+\date{2026-02-04}
+
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{xcolor}
+
+\begin{document}
+
+    \frame{\titlepage}
+
+    \section{Preliminaries}\label{sec:preliminaries}
+
+    \begin{frame}
+        \frametitle{Probability Distribution}
+
+        A {\color{blue} probability distribution \(U\)} is defined as:
+
+        \begin{itemize}
+            \item A sample space \(U\)
+            \item equipped with a measure function \(p : U \to \left[0, 1\right]\)
+            \item such that \(\sum_{x \in U} p\left(x\right) = 1\)
+        \end{itemize}
+
+        Commonly, the sample space is defined as a set, and the measure assigns a probability of observing a specific element of the space on a random draw.
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Event}
+
+        An {\color{blue} event \(E\)} is some subset of a probability distribution \(E \subseteq U\).
+
+        The probability of observing an event:
+        \[
+            \Pr\left[E\right] = \sum_{x \in E} p\left(x\right)
+        \]
+
+        This gives \(\Pr\left[U\right] = 1\) and \(\Pr\left[\varnothing\right] = 0\).
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Conditional Probability}
+
+        For two events \(A\) and \(B\), the {\color{blue} conditional probability of \(A\) given \(B\)} is defined as the following:
+
+        \[
+            \Pr\left[A \mid B\right] = \frac{\Pr\left[A \cap B\right]}{\Pr\left[B\right]}
+        \]
+
+        In other words, ``what's the probability that both \(A\) and \(B\) occurred, given I already know \(B\) occurred?''
+
+        \vspace{5mm}
+
+        Can rearrange terms:
+        \[
+            \Pr\left[A \cap B\right] = \Pr\left[A \mid B\right] \cdot \Pr\left[B\right]
+        \]
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Random Variable}
+
+        A {\color{blue} random variable \(R\)} is a function \(R : U \to V\) where the possible outcomes make up the set \(V\), for example the set of bits \(\left\{0, 1\right\}\), the set of integers \(\left\{\ldots, -1, 0, 1, \ldots\right\}\), or the set of strings.
+
+        \vspace{5mm}
+
+        A random variable induces a probability distribution on \(V\).
+        Consider some \(v \in V\):
+        \[
+            \Pr\left[R = v\right] = \sum_{x \in R^{-1}\left(v\right)} p\left(x\right)
+        \]
+
+        A {\color{blue} uniform random variable} additionally needs the following to hold: for all \(x, y \in V\), \(\Pr\left[R = x\right] = \Pr\left[R = y\right]\).
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{XOR}
+
+        We write the {\color{blue} exclusive or (XOR)} of two bits \(x, y \in \left\{0, 1\right\}\) as \(x \oplus y\).
+        XOR is defined by the following truth table:
+
+        \begin{center}
+            \begin{tabular}{c|c||c}
+                $a$ & $b$ & $a\oplus b$ \\ \hline
+                0 & 0 & 0 \\
+                0 & 1 & 1 \\
+                1 & 0 & 1 \\
+                1 & 1 & 0 \\
+            \end{tabular}
+        \end{center}
+
+        Note that
+        \begin{enumerate}
+            \item XOR is commutative
+            \item Fixing \(a\) and letting \(b\) be a uniform random bit, \(a \oplus b\) is a uniform random bit
+        \end{enumerate}
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Partition}
+
+        A {\color{blue} partition \(\left\{E_i\right\}\)} is some set of events in \(U\) such that any sampling of \(U\) is guaranteed to belong to exactly one of the events in the partition:
+        \begin{itemize}
+            \item The sets are disjoint: \(\bigcap_i E_i = \varnothing\)
+            \item The sets cover the probability distribution: \(\Pr\left[\bigcup_i E_i\right] = 1\)
+        \end{itemize}
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Law of Total Probability}
+
+        For any event \(A\),
+        \[
+            \Pr\left[A\right] = \sum_i \left(\Pr\left[A \mid E_i\right] \cdot \Pr\left[E_i\right]\right)
+        \]
+
+        \begin{proof}
+            For a partition \(\left\{E_i\right\}\), the sets are disjoint, so \(A = \bigcup_i \left(A \cap E_i\right)\).
+            This means:
+            \begin{align*}
+                \Pr\left[A\right] &= \sum_i \Pr\left[A \cap E_i\right] & \bigskip\text{(disjointness)} \\
+                &= \sum_i \Pr\left[A \mid E_i\right] \cdot \Pr\left[E_i\right] & \bigskip\text{(conditional probability)}
+            \end{align*}
+        \end{proof}
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Bayes' Theorem}
+
+        For events \(A, B\) with \(\Pr\left[B\right] > 0\),
+        \[
+            \Pr\left[A \mid B\right] = \frac{\Pr\left[B \mid A\right] \cdot \Pr\left[A\right]}{\Pr\left[B\right]}
+        \]
+
+        More generally, for a partition \(\left\{E_i\right\}\) where \(\Pr\left[E_i\right] > 0\) for all \(i\), then for any event \(A\),
+        \[
+            \Pr\left[E_j \mid A\right] = \frac{\Pr\left[A \mid E_j\right] \cdot \Pr\left[E_j\right]}{\sum_i \Pr\left[A \mid E_i\right] \cdot \Pr\left[E_i\right]}
+        \]
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Bayes' Theorem Proof}
+
+        \begin{proof}
+            \begin{align*}
+                \Pr\left[E_j \mid A\right] &= \frac{\Pr\left[A \cap E_j\right]}{\Pr\left[A\right]} & \bigskip\text{(conditional probability)} \\
+                &= \frac{\Pr\left[A \mid E_j\right] \cdot \Pr\left[E_j\right]}{\Pr\left[A\right]} & \bigskip\text{(conditional probability)} \\
+                &= \frac{\Pr\left[A \mid E_j\right] \cdot \Pr\left[E_j\right]}{\sum_i \Pr\left[A \mid E_i\right] \cdot \Pr\left[E_i\right]} & \bigskip\text{(law of total probability)}
+            \end{align*}
+        \end{proof}
+    \end{frame}
+
+    \section{XOR Preserves Uniformity}\label{sec:xor-preserves-uniformity}
+
+    \begin{frame}
+        \frametitle{XOR Preserves Uniformity}
+
+        Let \(a \in \left\{0, 1\right\}\) be fixed.
+        Let \(B\) be a uniform random bit.
+
+        \vspace{5mm}
+
+        Consider a random variable \(C = a \oplus B\).
+
+        \begin{theorem}
+            \(C\) is a uniform random bit.
+        \end{theorem}
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Proof 1 (Enumeration)}
+
+        \begin{proof}
+            \begin{description}
+                \item[When \(a = 0\)] then \(C = 0 \oplus B = B\), and \(B\) is uniform random.
+                \item[When \(a = 1\)] then \(C = 1 \oplus B\), which means:
+                    \begin{align*}
+                        \Pr\left[C = 0\right] &= \Pr\left[B = 1\right] &= \frac{1}{2} \\
+                        \Pr\left[C = 1\right] &= \Pr\left[B = 0\right] &= \frac{1}{2}
+                    \end{align*}
+                    The probabilities are equal along the partition into a bit \(\left\{C = 0, C = 1\right\}\), so \(C\) is a uniform random bit.
+            \end{description}
+        \end{proof}
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Proof 2 (Conditioning)}
+
+        \begin{proof}
+            Compute \(\Pr\left[C = 0\right]\):
+            \scalebox{0.8}{\parbox{1.25\linewidth}{
+                \begin{align*}
+                    \Pr\left[C = 0\right] &= \Pr\left[a \oplus B = 0\right] & \bigskip\text{(definition of \(C\))} \\
+                    &= \Pr\left[B = a\right] & \bigskip\text{(definition of XOR)} \\
+                    &= \begin{matrix}\Pr\left[\left(B = 0\right) \wedge \left(a = 0\right)\right] \\ + \Pr\left[\left(B = 1\right) \wedge \left(a = 1\right)\right]\end{matrix} & \bigskip\text{(cases of \(B = a\))} \\
+                    &= \begin{matrix}\Pr\left[B = 0\right] \cdot \Pr\left[a = 0\right] \\ + \Pr\left[B = 1\right] \cdot \Pr\left[a = 1\right]\end{matrix} & \bigskip\text{(independence)} \\
+                    &= \frac{1}{2} \cdot \Pr\left[a = 0\right] + \frac{1}{2} \cdot \Pr\left[a = 1\right] & \bigskip\text{(uniformity of \(B\))} \\
+                    &= \frac{1}{2} \left(\Pr\left[a = 0\right] + \Pr\left[a = 1\right]\right) & \bigskip \text{(simplification)} \\
+                    &= \frac{1}{2} & \bigskip \text{(distribution of \(a\))}
+                \end{align*}
+            }}
+        \end{proof}
+    \end{frame}
+
+    \section{Induction to \(n\) Bits}\label{sec:induction-to-n-bits}
+
+    \begin{frame}
+        \frametitle{Induction to \(n\) Bits}
+
+        A {\color{blue} bitstring \(B \in \left\{0, 1\right\}^n\)} is some length-\(n\) indexable collection of bits.
+
+        \vspace{5mm}
+
+        Let \(a \in \left\{0, 1\right\}^n\) be fixed, and let \(B \in \left\{0, 1\right\}^n\) be a uniform random bitstring.
+
+        \begin{theorem}
+            \(C = a \oplus B\) is a uniform random bitstring.
+        \end{theorem}
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Induction to \(n\) Bits}
+
+        \begin{proof}
+            By induction,
+            \begin{itemize}
+                \item Base case for \(n = 1\) proven previously.
+                \item Inductive case for \(a = a' \| a_n\) and \(B = B' \| b_n\): by definition,
+                \begin{enumerate}
+                    \item \(b_n\) is a uniform random bit
+                    \item \(a \oplus B = \left(a' \oplus B'\right) \| \left(a_n \oplus b_n\right)\)
+                \end{enumerate}
+                For a fixed \(x' \| x_n\),
+                \begin{align*}
+                    \Pr\left[a \oplus B = x' \| x_n\right] &= \Pr\left[a' \oplus B' = x'\right] \cdot \Pr\left[a_n \oplus b_n = x_n\right] \\
+                    &= 2^{-\left(n - 1\right)} \cdot 2^{-1} \\
+                    &= 2^{-n}
+                \end{align*}
+            \end{itemize}
+        \end{proof}
+    \end{frame}
+
+    \section{Addition Modulo \(N\)}\label{sec:addition-modulo-n}
+
+    \begin{frame}
+        \frametitle{Addition Modulo \(N\)}
+
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Addition Modulo \(N\)}
+
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Example}
+
+    \end{frame}
+
+    \section{OTP Advantage}\label{sec:otp-advantage}
+
+    \begin{frame}
+        \frametitle{Game}
+
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Fixed Case}
+
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Total Advantage}
+
+    \end{frame}
+
+\end{document}

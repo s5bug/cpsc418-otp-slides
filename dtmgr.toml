@@ -1,0 +1,6 @@
+dependencies = [
+    "scheme-basic",
+	"latexmk",
+	"beamer",
+	"xcolor"
+]
