@@ -253,16 +253,47 @@
     \begin{frame}
         \frametitle{Addition Modulo \(N\)}
 
+        Let
+        \begin{itemize}
+            \item \(a \in \left\{0, 1, \ldots, m - 1\right\}\) be fixed
+            \item \(B\) be a uniform random variable over \(\left\{0, 1, \ldots, m - 1\right\}\)
+        \end{itemize}
+        Then \(\Pr\left[B = k\right] = \frac{1}{m}\) for every \(k \in \left\{0, 1, \ldots, m - 1\right\}\).
+
+        \vspace{5mm}
+
+        Define \(C = \left(a + B\right) \mod m\)
+        \begin{theorem}
+            \(C\) is a uniform random variable over \(\left\{0, 1, \ldots, m - 1\right\}\).
+        \end{theorem}
     \end{frame}
 
     \begin{frame}
         \frametitle{Addition Modulo \(N\)}
 
+        \begin{proof}
+            For any \(t \in \left\{0, 1, \ldots, m-1\right\}\),
+            \begin{align*}
+                \Pr\left[c = t\right] &= \Pr\left[\left(a + B\right) \mod m = t\right] & \bigskip\text{(defn)} \\
+                &= \Pr\left[B = \left(t - a\right) \mod m\right] & \bigskip\text{(subtract \(a\))} \\
+                &= \frac{1}{m} & \bigskip\text{(\(B\) is uniform)}
+            \end{align*}
+        \end{proof}
     \end{frame}
 
     \begin{frame}
         \frametitle{Example}
 
+        \begin{center}
+            \begin{tabular}{c|ccccc}
+                \(a\) & \(b=0\) & \(1\) & \(2\) & \(3\) & \(4\)\\\hline
+                0 & 0 & 1 & 2 & 3 & 4\\
+                1 & 1 & 2 & 3 & 4 & 0\\
+                2 & 2 & 3 & 4 & 0 & 1\\
+                3 & 3 & 4 & 0 & 1 & 2\\
+                4 & 4 & 0 & 1 & 2 & 3\\
+            \end{tabular}
+        \end{center}
     \end{frame}
 
     \section{OTP Advantage}\label{sec:otp-advantage}
@@ -270,16 +301,49 @@
     \begin{frame}
         \frametitle{Game}
 
+        In the {\color{blue} one-time IND (indistinguishability) game}:
+        \begin{enumerate}
+            \item challenger samples a uniform random pad \(K \in \left\{0, 1\right\}^n\) and tosses a coin \(b \in \left\{0, 1\right\}\)
+            \item adversary chooses \(m_0, m_1\) of equal length \(n\)
+            \item challenger returns \(c = m_b \oplus K\)
+            \item adversary outputs \(b'\)
+        \end{enumerate}
+
+        The attacker wins if \(b = b'\). The attacker's advantage is given as \(\operatorname{Adv}^{\text{one-time}}\left(\mathcal{A}, 1^n\right) = \left|p - \frac{1}{2}\right|\), where \(p\) is the probability that the attacker wins.
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Advantage}
+
+        The attacker's probability of winning is:
+        \begin{align*}
+            p = \Pr[& \\
+            & k \leftarrow \left\{0, 1\right\}^n, b \leftarrow \left\{0, 1\right\}; \\
+            & \left(m_0, m_1\right) \leftarrow \mathcal{A}\left(1^n\right); \\
+            & c = m_b \oplus k : \\
+            & b' \leftarrow \mathcal{A}\left(m_0, m_1, c\right) \\
+            ]&
+        \end{align*}
+        
     \end{frame}
 
     \begin{frame}
         \frametitle{Fixed Case}
 
-    \end{frame}
+        For any fixed \(m_0\), \(m_1\), and any adversary, the ciphertext distribution is identical for \(b = 0\) and \(b = 1\).
 
-    \begin{frame}
-        \frametitle{Total Advantage}
+        \begin{proof}
+        \begin{align*}
+            \Pr\left[C = c \mid b = 0\right] &= \Pr\left[K = m_0 \oplus c\right] &= 2^{-n} \\
+            \Pr\left[C=c \mid b=1\right] &= \Pr\left[K = m_1 \oplus c\right] &= 2^{-n}
+        \end{align*}
 
+        Apply the law of total probability over all ciphertexts \(c\) (omitted here for brevity). Results in \(\Pr\left[b' = b\right] = \frac{1}{2}\).
+
+        \[
+        \operatorname{Adv}^{\text{one-time}} = \left|\Pr\left[b' = b\right]\right| = 0
+        \]
+        \end{proof}
     \end{frame}
 
 \end{document}
